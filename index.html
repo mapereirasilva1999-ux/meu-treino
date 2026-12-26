@@ -34,7 +34,7 @@ input,select{min-height:44px;font-size:16px;border:1.5px solid var(--linha);back
 .met b{display:block;font:700 21px "Barlow Condensed",sans-serif}.met i{display:block;height:4px;border-radius:2px;margin-bottom:6px}
 .prox{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:18px}
 .prox .num{font-size:29px}.prox button{flex:none;background:#fff0e8;color:#4a0f18;border-radius:10px;padding:0 18px;font-weight:600}
-.prox .bts{display:flex;flex-wrap:wrap;gap:8px;flex:none;max-width:60%;justify-content:flex-end}.prox .vt,.volta{background:none;color:#fff0e8;border:2px solid #eac3bb;border-radius:10px;padding:0 14px;font-weight:600}.lin{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}.quem{display:flex;border:2px solid #eac3bb;border-radius:12px;overflow:hidden;margin-left:auto}.quem button{padding:0 14px;color:#fff0e8;font-weight:600;min-height:44px}.quem button[aria-pressed=true]{background:#fff0e8;color:#4a0f18}.volta{padding:0 16px 0 10px;display:inline-flex;align-items:center;gap:4px}.volta svg{width:20px;height:20px}
+.prox .bts{display:flex;flex-wrap:wrap;gap:8px;flex:none;max-width:60%;justify-content:flex-end}.prox .vt,.volta{background:none;color:#fff0e8;border:2px solid #eac3bb;border-radius:10px;padding:0 14px;font-weight:600}.lin{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}.quem{display:flex;border:2px solid #eac3bb;border-radius:12px;overflow:hidden;margin-left:auto}.quem button{padding:0 14px;color:#fff0e8;font-weight:600;min-height:44px}.quem button[aria-pressed=true]{background:#fff0e8;color:#4a0f18}.quem.tres{margin-top:14px}.quem.tres button{flex:1;padding:0 6px}.volta{padding:0 16px 0 10px;display:inline-flex;align-items:center;gap:4px}.volta svg{width:20px;height:20px}
 .agua{display:flex;flex-wrap:wrap;gap:8px}.agua button{flex:1 1 80px;background:var(--azul);color:#04182c;border-radius:10px;font-weight:600}.agua .des{background:var(--card);color:inherit}
 .li{display:grid;grid-template-columns:58px minmax(0,1fr) 48px;gap:10px;padding:14px 0;border-bottom:1px solid var(--linha);align-items:start}
 .li .num{font-size:21px;padding-top:2px}.li.foi .txt{opacity:.62}
@@ -1243,8 +1243,9 @@ const OK='<svg viewBox="0 0 24 24" fill="none" stroke="#1a0508" stroke-width="3.
 // ---------- dados: cópia no aparelho + banco da página ----------
 // Cada pessoa tem seu plano e suas marcações, em chaves separadas do aparelho.
 const PES={mateus:{nome:"Mateus",plano:PLANO,ex:EXERCICIOS},marina:{nome:MARINA.nome,plano:MARINA.plano,ex:{...EXERCICIOS,...MARINA.ex}}},CP="meu-treino-perfis";
-const PF={atual:"mateus"};let P,D,CH;
-try{const x=JSON.parse(localStorage.getItem(CP)||"{}");if(Object.hasOwn(PES,x.atual))PF.atual=x.atual}catch{}
+// dois: a aba Dieta mostra a comida de todos somada. compra: dias e itens já comprados, iguais para todos neste aparelho.
+const PF={atual:"mateus",dois:true,compra:{n:7,ok:{}}};let P,D,CH;
+try{const x=JSON.parse(localStorage.getItem(CP)||"{}");if(Object.hasOwn(PES,x.atual))PF.atual=x.atual;PF.dois=x.dois!==false;if(x.compra?.n===3)PF.compra.n=3;if(x.compra?.ok&&typeof x.compra.ok==="object")PF.compra.ok=x.compra.ok}catch{}
 const chave=id=>"meu-treino-v1"+(id==="mateus"?"":":"+id),vazio=()=>({geral:{},dias:{},cargas:{},medidas:{}});
 const leD=id=>{try{return Object.assign(vazio(),JSON.parse(localStorage.getItem(chave(id))||"{}"))}catch{return vazio()}};
 function usa(id){P=id;PLANO=PES[id].plano;EXERCICIOS=PES[id].ex;CH=chave(id);D=leD(id)}
@@ -1286,23 +1287,26 @@ const redondo=(q,k)=>ALIMENTOS[k].un?Math.max(1,Math.round(q)):Math.round(q/5)*5
 function itensDe(a,d,p=PLANO,D0=D){const m=D0.geral.menu?.d?.[d]||{};return(a.itens||[]).map(([k,q],i)=>{const eq=p.equivale?.[k],ch=a.id+"-"+i,v=eq?.[1].find(x=>x[0]===m[ch]);return{ch,de:k,k:v?v[0]:k,q:v?redondo(q/eq[0]*v[1],v[0]):q,ops:eq&&eq[1].map(([z,b])=>[z,redondo(q/eq[0]*b,z)]),orig:q}})}
 const qt=(k,q)=>ALIMENTOS[k].un?q+" "+(q>1&&ALIMENTOS[k].p||ALIMENTOS[k].n).toLowerCase():q+" g de "+ALIMENTOS[k].n.toLowerCase();
 const comeDe=(a,d)=>{const l=itensDe(a,d);return l.some(x=>x.k!==x.de)?l.map(x=>qt(x.k,x.q)).join(", "):a.come};
-const compraN=()=>D.geral.compra?.n===3?3:7;
+const compraN=()=>PF.compra.n;
 // Dias que entram na conta: de amanhã em diante.
 const proximos=n=>Array.from({length:n},(_,i)=>(new Date().getDay()+1+i)%7);
-function soma(n,ids){const t={},por={};for(const id of ids){const p=PES[id].plano,D0=id===P?D:leD(id);for(const d of proximos(n))for(const a of p.agenda)for(const x of itensDe(a,d,p,D0)){t[x.k]=(t[x.k]||0)+x.q;if(ALIMENTOS[x.k].coz){const o=por[x.k]??={};o[x.q]=(o[x.q]||0)+1}}}return{t,por}}
-const junto=()=>!!D.geral.compra?.junto,ids=()=>junto()?Object.keys(PES):[P];
+function soma(n,ids){const t={},por={};for(const id of ids){const p=PES[id].plano,D0=id===P?D:leD(id);for(const d of proximos(n))for(const a of p.agenda)for(const x of itensDe(a,d,p,D0)){t[x.k]=(t[x.k]||0)+x.q;if(ALIMENTOS[x.k].coz){const o=(por[x.k]??={})[id]??={};o[x.q]=(o[x.q]||0)+1}}}return{t,por}}
+const ids=()=>PF.dois?Object.keys(PES):[P],marca=k=>(PF.dois?"dois":P)+":"+k,nomes=()=>ids().map(i=>PES[i].nome).join(" e ");
 function compras(){const{t}=soma(compraN(),ids()),g={};for(const[k,q]of Object.entries(t)){const f=ALIMENTOS[k],b=q*(f.c||1),tx=f.un?String(q):b>950?nf(Math.ceil(b/100)/10)+" kg":(b>100?Math.ceil(b/50)*50:Math.ceil(b/10)*10)+" g";(g[f.g]??=[]).push([k,f.m,tx])}return g}
-T.dieta=()=>{const n=compraN(),{por}=soma(n,ids()),g=compras(),ok=D.geral.compra?.ok||{},rf=PLANO.agenda.filter(a=>a.itens).map(a=>({...a,h:cfg().horas[a.id]||a.h})).sort((a,b)=>a.h.localeCompare(b.h)),am=new Date();am.setDate(am.getDate()+1);const ul=new Date();ul.setDate(ul.getDate()+n);const px=x=>x.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
-  return`<header class="topo"><div><div class="lin">${VOLTA}${quem()}</div><h1>Dieta da semana</h1><p>Cerca de ${nf(rf.reduce((s,a)=>s+a.kcal,0),0)} kcal por dia, em ${rf.length} refeições</p><div class="dias">${[1,2,3,4,5,6,0].map(d=>`<button data-dd="${d}" aria-pressed="${d===dd}">${SC[d]}</button>`).join("")}</div></div></header>
-  <main><p style="margin-top:18px">O cardápio base é o mesmo todos os dias. Troque o que quiser em cada dia, e a lista de compras se ajusta.</p>
+const dataDe=n=>{const x=new Date();x.setDate(x.getDate()+n);return x.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})};
+const periodo=()=>{const n=compraN();return`<div class="per"><button data-nd="3" aria-pressed="${n===3}">3 dias</button><button data-nd="7" aria-pressed="${n===7}">7 dias</button></div><p class="mut peq" style="margin-top:8px">De amanhã, ${dataDe(1)}, até ${dataDe(n)}.</p>`};
+const porcoes=()=>`<h2>Deixar pronto em porções</h2>${Object.entries(soma(compraN(),ids()).por).map(([k,g])=>`<div class="lg"><b>${E(ALIMENTOS[k].n)}</b><div style="text-align:right">${Object.entries(g).flatMap(([id,o])=>Object.entries(o).sort((a,b)=>b[0]-a[0]).map(([q,v])=>`${PF.dois?E(PES[id].nome)+": ":""}${v} ${v>1?"porções":"porção"} de ${q} g`)).join("<br>")}</div></div>`).join("")}<p style="margin-top:12px">Pese a comida já pronta. Na geladeira, deixe só o que vai comer em até 3 dias. Congele o resto em porções e passe para a geladeira na véspera.</p>`;
+const listaCompras=()=>`<h2>Lista de compras</h2>${Object.entries(compras()).map(([n,l])=>`<h3 style="margin:18px 0 4px">${E(n)}</h3>${l.map(([k,m,q])=>`<label class="sw cp"><input type="checkbox" id="c-${k}" data-cp="${k}" ${PF.compra.ok[marca(k)]?"checked":""}><span>${E(m)}</span><b>${q}</b></label>`).join("")}`).join("")}
+  <p class="mut peq" style="margin-top:12px">O peso cru é estimado e já conta a perda no fogo e a casca. Confira antes o que você já tem em casa.</p><div class="cg"><button class="b" id="copl">Copiar lista</button><button class="b2" id="limpa">Desmarcar tudo</button></div><p id="ml" role="status" style="margin-top:8px"></p>`;
+const cardapio=rf=>`<p style="margin-top:18px">O cardápio base é o mesmo todos os dias. Troque o que quiser em cada dia, e a lista de compras se ajusta.</p>
   <h2>${SEM[dd]}</h2>${rf.map(a=>`<div class="li rf"><div class="num">${hh(a.h)}</div><div><h3>${E(a.nome)}</h3><ul class="it">${itensDe(a,dd).map(x=>`<li>${x.ops?`<select id="t-${x.ch}" data-tr="${x.ch}" aria-label="Trocar ${E(ALIMENTOS[x.de].n)}"><option value="">${E(maiusc(qt(x.de,x.orig)))}</option>${x.ops.map(([k,q])=>`<option value="${k}" ${k===x.k?"selected":""}>${E(maiusc(qt(k,q)))}</option>`).join("")}</select>`:E(maiusc(qt(x.k,x.q)))}</li>`).join("")}</ul><p class="mut peq">Cerca de ${a.kcal} kcal</p></div></div>`).join("")}
-  <button class="b2" id="todos" style="width:100%;margin-top:14px">Usar as trocas deste dia na semana toda</button><p role="status" class="peq" style="margin-top:8px">${E(aviso3)}</p>
-  <h2>Preparar e comprar para</h2><div class="per"><button data-nd="3" aria-pressed="${n===3}">3 dias</button><button data-nd="7" aria-pressed="${n===7}">7 dias</button></div><p class="mut peq" style="margin-top:8px">De amanhã, ${px(am)}, até ${px(ul)}.</p><label class="sw"><input type="checkbox" id="junto" ${junto()?"checked":""}><span>Somar a comida de ${Object.values(PES).map(x=>E(x.nome)).join(" e ")}</span></label>
-  <h2>Deixar pronto em porções</h2>${Object.entries(por).map(([k,o])=>`<div class="lg"><b>${E(ALIMENTOS[k].n)}</b><div style="text-align:right">${Object.entries(o).sort((a,b)=>b[0]-a[0]).map(([q,v])=>`${v} ${v>1?"porções":"porção"} de ${q} g`).join("<br>")}</div></div>`).join("")}<p style="margin-top:12px">Pese a comida já pronta. Na geladeira, deixe só o que vai comer em até 3 dias. Congele o resto em porções e passe para a geladeira na véspera.</p>
-  <h2>Lista de compras</h2>${Object.entries(g).map(([n,l])=>`<h3 style="margin:18px 0 4px">${E(n)}</h3>${l.map(([k,m,q])=>`<label class="sw cp"><input type="checkbox" id="c-${k}" data-cp="${k}" ${ok[k]?"checked":""}><span>${E(m)}</span><b>${q}</b></label>`).join("")}`).join("")}
-  <p class="mut peq" style="margin-top:12px">O peso cru é estimado e já conta a perda no fogo e a casca. Confira antes o que você já tem em casa.</p><div class="cg"><button class="b" id="copl">Copiar lista</button><button class="b2" id="limpa">Desmarcar tudo</button></div><p id="ml" role="status" style="margin-top:8px"></p></main>`};
+  <button class="b2" id="todos" style="width:100%;margin-top:14px">Usar as trocas deste dia na semana toda</button><p role="status" class="peq" style="margin-top:8px">${E(aviso3)}</p>`;
+// "Os dois" abre direto na lista somada; o nome de cada um mostra o cardápio e as trocas.
+T.dieta=()=>{const rf=PLANO.agenda.filter(a=>a.itens).map(a=>({...a,h:cfg().horas[a.id]||a.h})).sort((a,b)=>a.h.localeCompare(b.h));
+  return`<header class="topo"><div><div class="lin">${VOLTA}</div><h1>${PF.dois?"Compras para os dois":"Dieta da semana"}</h1><p>${PF.dois?"Comida de "+E(nomes())+", já somada":`Cerca de ${nf(rf.reduce((s,a)=>s+a.kcal,0),0)} kcal por dia, em ${rf.length} refeições`}</p><div class="quem tres" role="group" aria-label="De quem é a comida"><button id="dois" aria-pressed="${PF.dois}">Os dois</button>${Object.entries(PES).map(([i,o])=>`<button data-p="${i}" aria-pressed="${!PF.dois&&i===P}">${E(o.nome)}</button>`).join("")}</div>${PF.dois?"":`<div class="dias">${[1,2,3,4,5,6,0].map(d=>`<button data-dd="${d}" aria-pressed="${d===dd}">${SC[d]}</button>`).join("")}</div>`}</div></header>
+  <main>${PF.dois?`<div style="margin-top:20px">${periodo()}</div>${listaCompras()}${porcoes()}<p class="mut peq" style="margin-top:20px">Para ver o cardápio ou trocar um alimento, toque em um nome no topo. A soma usa só as trocas feitas neste aparelho.</p>`:`${cardapio(rf)}<h2>Preparar e comprar para</h2>${periodo()}${porcoes()}${listaCompras()}`}</main>`};
 const maiusc=s=>s[0].toUpperCase()+s.slice(1);
-async function copiaLista(){const t=`Compras para ${compraN()} dias\n`+Object.entries(compras()).map(([n,l])=>`\n${n}\n`+l.map(([,m,q])=>`- ${m}: ${q}`).join("\n")).join("\n");let m="Lista copiada. Cole onde quiser.";try{await navigator.clipboard.writeText(t)}catch{m="Não consegui copiar neste aparelho."}const e=$("ml");if(e)e.textContent=m}
+async function copiaLista(){const t=`Compras para ${nomes()}, ${compraN()} dias\n`+Object.entries(compras()).map(([n,l])=>`\n${n}\n`+l.map(([,m,q])=>`- ${m}: ${q}`).join("\n")).join("\n");let m="Lista copiada. Cole onde quiser.";try{await navigator.clipboard.writeText(t)}catch{m="Não consegui copiar neste aparelho."}const e=$("ml");if(e)e.textContent=m}
 T.hoje=()=>{const h=hoje(),p=placar(),ag=agenda(),c=cfg(),d=new Date(),agora=d.getHours()*60+d.getMinutes(),min=x=>{const[a,b]=x.split(":");return a*60+ +b};
   const pr=ag.find(a=>a.id===foco&&!h.ok?.[a.id])||ag.find(a=>!h.ok?.[a.id]&&min(a.h)>=agora-90),t=PLANO.dias[d.getDay()],vt=ultimo(h)?'<button class="vt" id="desfaz" aria-label="Voltar: desmarcar o último item feito">Voltar</button>':"";
   const cor={refeicao:"var(--amar)",agua:"var(--azul)",treino:"#ff6b5e",sono:"var(--verde)",suplemento:"var(--verde)",remedio:"var(--verde)"};
@@ -1370,13 +1374,14 @@ $("dlg").addEventListener("close",()=>cancelAnimationFrame(an));
 
 // ---------- ações ----------
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.p)troca(d.p);
+  if(d.p){const eraDois=atual==="dieta"&&PF.dois;if(eraDois){PF.dois=false;guardaPF()}if(d.p===P){if(eraDois)render()}else troca(d.p)}
+  else if(b.id==="dois"){PF.dois=true;guardaPF();render()}
   else if(d.tirar)mexeCfg(o=>{o.meus=(o.meus||[]).filter(m=>m.id!==d.tirar)}),render();
   else if(b.id==="poe"){const n=$("mn").value.trim(),h=$("mh").value,q=$("md").value;if(!n||!h){msg2="Escreva o nome e escolha o horário.";$("mm").textContent=msg2}else{mexeCfg(o=>{o.meus=[...(o.meus||[]),{id:"m"+Date.now(),nome:n.slice(0,60),h,dia:q===""?null:+q}]});msg2="Lembrete criado. Coloque no Calendário para ele tocar.";render()}}
   else if(d.dd){dd=+d.dd;render()}
-  else if(d.nd){const n=+d.nd;grava("geral","compra",o=>{o.n=n});render()}
+  else if(d.nd){PF.compra.n=+d.nd;guardaPF();render()}
   else if(b.id==="todos"){const m=D.geral.menu?.d?.[dd]||{};grava("geral","menu",o=>{o.d={};for(let i=0;i<7;i++)o.d[i]={...m}});aviso3="Trocas copiadas para todos os dias.";render()}
-  else if(b.id==="limpa")grava("geral","compra",o=>{o.ok={}}),render();
+  else if(b.id==="limpa"){for(const k in PF.compra.ok)if(k.startsWith(marca("")))delete PF.compra.ok[k];guardaPF();render()}
   else if(b.id==="copl")copiaLista();
   else if(b.id==="volta"){atual=hist.pop()||"hoje";try{sessionStorage.setItem("aba",atual)}catch{}render()}
   else if(b.id==="desfaz"){const u=ultimo(hoje());if(u){foco=u;mexe(h=>marcaOk(h,u))}}
@@ -1401,8 +1406,7 @@ document.addEventListener("input",e=>{const t=e.target,d=t.dataset;
   else if(d.md)grava("medidas",dia(),o=>{const v=num(t.value);v?o[d.md]=v:delete o[d.md]})});
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
   if(d.tr)grava("geral","menu",o=>{o.d={...o.d,[dd]:{...o.d?.[dd]}};t.value?o.d[dd][d.tr]=t.value:delete o.d[dd][d.tr]}),aviso3="",render();
-  else if(d.cp)grava("geral","compra",o=>{o.ok={...o.ok,[d.cp]:t.checked}});
-  else if(t.id==="junto"){grava("geral","compra",o=>{o.junto=t.checked});render()}
+  else if(d.cp)PF.compra.ok[marca(d.cp)]=t.checked,guardaPF();
   else if(t.id==="ruim")mexe(h=>{h.ruim=t.checked});
   else if(d.md)render();
   else if(d.lb){mexeCfg(o=>{o.lemb={...o.lemb,[d.lb]:t.checked}});render()}
