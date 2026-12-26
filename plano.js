@@ -1,6 +1,6 @@
 // Dados do plano. Para mudar treino, horários ou textos, edite só este arquivo.
 // Fonte: "Plano de treino e dieta para definir" (treino v5).
-const PLANO = {
+let PLANO = {
   inicio: "2026-12-28", // segunda-feira da semana 1; dá para mudar dentro do app
   aguaMeta: 3000,
   // Agenda diária. tipo: refeicao | agua | suplemento | treino | sono. agua = ml daquele momento.
@@ -31,11 +31,26 @@ const PLANO = {
     ["30 g de whey","100 g de frango ou 200 g de claras"]
   ],
   semanas: {
-    1:{comp:"Compostos: série principal pesada, com 2 repetições sobrando.", iso:"Isolados: 1 repetição sobrando, com a técnica na última série."},
-    2:{comp:"Compostos: 1 a 2 repetições sobrando.", iso:"Isolados: falha na última série, com a técnica."},
-    3:{comp:"Compostos: 1 repetição sobrando, com carga maior.", iso:"Isolados: falha na última série, com carga maior."},
-    4:{comp:"Compostos: 1 sobrando; tente recorde de repetições na série principal.", iso:"Isolados: falha na última série; tente recorde."},
-    5:{comp:"Semana leve: metade das séries, com 3 a 4 repetições sobrando.", iso:"Sem técnicas de intensidade."}
+    1:{comp:"Compostos: série principal pesada, com 2 repetições sobrando.", iso:"Isolados: 1 repetição sobrando, com a técnica na última série.", est:0},
+    2:{comp:"Compostos: 1 a 2 repetições sobrando.", iso:"Isolados: falha na última série, com a técnica.", est:1},
+    3:{comp:"Compostos: 1 repetição sobrando, com carga maior.", iso:"Isolados: falha na última série, com carga maior.", est:2},
+    4:{comp:"Compostos: 1 sobrando; tente recorde de repetições na série principal.", iso:"Isolados: falha na última série; tente recorde.", est:2},
+    5:{comp:"Semana leve: metade das séries, com 3 a 4 repetições sobrando.", iso:"Sem técnicas de intensidade.", est:0, leve:true}
+  },
+  repete: [3,5], // depois da última semana, repete da 3 à 5
+  esteiraRuim: {normal:"pernas"}, // noite curta: troca a esteira normal pela dos dias de perna
+  ritmo: {min:.4, max:.9}, // kg por semana: fora disso, sugere ajuste
+  textos: {
+    fecho:"Durma até as 21h20.",
+    meta:"A meta é perder de 0,5 a 0,8 kg por semana, com as cargas subindo.",
+    base:"Pese-se todo dia ao acordar e olhe só a média da semana. As 2 primeiras semanas ainda não servem para decidir nada.",
+    acima:"Você perdeu mais de 0,9 kg por semana por 2 semanas. Some 200 kcal por dia, como 150 g de arroz.",
+    abaixo:"Você perdeu menos de 0,4 kg por semana por 2 semanas. Se a cintura também parou, tire 100 g de arroz por dia. Não desça de 2.000 kcal.",
+    ok:"O ritmo está dentro do plano. Não mude nada.",
+    ruim:"Dormi menos de 5 horas: tirar 1 série e as técnicas",
+    seguranca:"Nunca vá até a falha no hack, no agachamento livre, no terra romeno ou no supino com barra sem ajudante. Pare e procure atendimento se tiver dor no peito, desmaio ou palpitação.",
+    marcosTitulo:"No dia 1 e no dia 28",
+    marcos:["Foto de frente, de lado e de costas, em jejum e com a mesma luz.","Cintura na altura do umbigo.","Média do peso na semana.","Cargas do supino inclinado, da barra fixa e do agachamento."]
   },
   // [minutos, km/h, inclinação %] nas semanas 1, 2 e 3-4. A semana 5 usa a 1.
   esteira: {
@@ -102,7 +117,7 @@ const PLANO = {
 };
 
 // g = grupo na biblioteca; m = músculos acesos no boneco; f = passos; e = erro comum; t = troca se faltar aparelho.
-const EXERCICIOS = {
+let EXERCICIOS = {
  supino_inc:{n:"Supino inclinado com halteres",g:"Peito",alvo:"Peito superior",f:["Banco inclinado, escápulas juntas e pés firmes no chão.","Desça os halteres em 3 segundos até a linha do alto do peito.","Empurre para cima sem bater os halteres nem perder as escápulas."],e:"Abrir os cotovelos a 90° e jogar a carga para o ombro."},
  supino_reto:{n:"Supino reto na máquina ou barra",g:"Peito",alvo:"Peito médio",f:["Deite com os olhos sob a barra e as escápulas juntas.","Desça até a parte média do peito, com os cotovelos a uns 45 a 60° do corpo.","Empurre mantendo o bumbum no banco."],e:"Quicar a barra no peito. Com barra e sem ajudante, nunca vá até a falha.",t:"Supino com halteres no mesmo ângulo"},
  cross_baixo:{n:"Crossover de cima para baixo",g:"Peito",alvo:"Peito inferior",f:["Polia alta, um pé à frente e tronco levemente inclinado.","Leve a mão para baixo até passar do meio do peito.","Segure 1 segundo apertando o peito e volte em 3 segundos."],e:"Dobrar o cotovelo e virar um exercício de tríceps.",t:"Flexão com as mãos no banco, com peso ou elástico nas costas",obs:"Segunda: um braço por vez. Sexta: os dois juntos, se preferir."},
