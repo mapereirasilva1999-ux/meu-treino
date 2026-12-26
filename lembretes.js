@@ -10,7 +10,7 @@ function gerarICS(cfg,rev,quem){
     L.push("BEGIN:VEVENT",`UID:treino-${quem?quem.id+"-":""}${id}@lembretes`,`DTSTAMP:${carimbo}`,`SEQUENCE:${rev||0}`,`DTSTART:${dia}T${p(H)}${p(M)}00`,"DURATION:PT10M",`RRULE:${regra}`,`SUMMARY:${esc(tit)}`,`DESCRIPTION:${esc(desc)}`,"TRANSP:TRANSPARENT",
       "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${esc(tit)}`,"TRIGGER:PT0S","END:VALARM","END:VEVENT")};
   const BY=["SU","MO","TU","WE","TH","FR","SA"];
-  for(const a of PLANO.agenda){
+  for(const a of[...PLANO.agenda,...(cfg.meus||[]).map(m=>({id:m.id,h:m.h,nome:m.nome,tipo:"remedio",...(m.dia==null?{}:{dias:[m.dia]})}))]){
     if(cfg.lemb[a.id]===false)continue;const h=cfg.horas[a.id]||a.h;
     const sup=(a.sup||[]).filter(s=>cfg.sup[s]).map(s=>`${PLANO.suplementos[s].n} (${PLANO.suplementos[s].dose})`);
     const partes=[a.come,sup.length&&"Suplementos: "+sup.join(", "),a.agua&&`Água: ${a.agua} ml`,a.dica].filter(Boolean).join("\n");

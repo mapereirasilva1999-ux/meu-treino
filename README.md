@@ -1,5 +1,10 @@
 # Meu treino
 
-App de treino, dieta e lembretes para o celular, em português. Funciona sem internet e guarda as marcações só no aparelho.
+App de treino, dieta e lembretes para o celular, em português. Tem um botão para trocar de pessoa, funciona sem internet e guarda as marcações só no aparelho.
 
-Para mudar treino, refeições ou horários, edite `plano.js` e gere de novo o `index.html`, que junta os três arquivos .js. O plano de outras pessoas nunca entra aqui: é carregado no aparelho de cada uma.
+- `plano.js`: treino, refeições e exercícios do Mateus, e a tabela de alimentos.
+- `marina.js`: treino e refeições da Marina.
+- `boneco.js`: demonstração dos exercícios.
+- `lembretes.js`: arquivo de lembretes para o Calendário.
+
+O `index.html` publicado já traz os quatro arquivos dentro dele. Este repositório é público: entram só treino e dieta, nunca dados pessoais ou de saúde.
